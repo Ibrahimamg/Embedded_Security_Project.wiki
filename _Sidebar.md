@@ -1,2 +1,2 @@
-### 📖 Navigation
+### Navigation
 * [[🏠 Home|Home]]
