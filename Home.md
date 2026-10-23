@@ -348,7 +348,7 @@ qu'elle reproduit exactement le hash ci-dessus via `SHA3-256(salt ‖ keyphrase)
 
 *FIG 13. Marge de confiance pour les 8 positions, toutes au-dessus du seuil. Les 8 caractères sortent avec des marges confortables ; l'attaque devient même plus nette vers la fin, car un préfixe plus long isole mieux la fuite.*
 
-**Longueur du mot de passe.** Le notebook fixe 8 caractères à l'avance (confirmé par l'analyse
+Le notebook fixe 8 caractères à l'avance (confirmé par l'analyse
 statique), mais l'attaque n'en dépend pas vraiment. Le critère d'arrêt naturel est
 l'effondrement des marges : tant qu'il reste un caractère à trouver, une position sort nettement
 au-dessus du seuil ; une fois le mot de passe complet, plus aucun candidat ne se détache et
