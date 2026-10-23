@@ -569,3 +569,18 @@ ferme cette fuite, ce qui a été démontré sur le même banc. Deux faiblesses 
 mais non menées jusqu'au bout : la décision d'accès, exposée à une injection de faute, et la fuite
 d'amplitude qui survit au temps constant (CPA). La leçon du coffre tient en une ligne : sa crypto est
 correcte, mais ses secrets sont en clair dans le firmware, et c'est ce qui le fait tomber.
+
+## 17. Références et outils
+
+**Sources**
+- Cours Embedded Security (ES5T), Quentin Delhaye, ECAM, et wiki du projet « Attack the Vault »
+  (github.com/parastuffs/Embedded-Security).
+- Tutoriels et labos ChipWhisperer (NewAE Technology), et *The Hardware Hacking Handbook*
+  (van Woudenberg et O'Flynn).
+
+**Outils et assistance**
+- ChipWhisperer-Nano et sa bibliothèque Python pour la capture ; Python (NumPy, Matplotlib) pour le
+  traitement et les figures ; IDE Arduino et bibliothèque Crypto de Rhys Weatherley pour le firmware.
+- L'assistant IA Claude (Anthropic) a été utilisé comme aide à la programmation et à la génération des
+  figures, ainsi que pour la relecture du rapport (reformulation, correction de fautes, mise en
+  forme). La conception de l'attaque, le montage, les mesures et l'analyse sont le travail de l'auteur.

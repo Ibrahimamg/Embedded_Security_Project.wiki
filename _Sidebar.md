@@ -23,3 +23,4 @@
 - [14. Reproductibilité](Home#14-reproductibilité)
 - [15. Auto-évaluation](Home#15-auto-évaluation)
 - [16. Conclusion](Home#16-conclusion)
+- [17. Références et outils](Home#17-références-et-outils)
