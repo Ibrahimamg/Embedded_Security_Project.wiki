@@ -1,7 +1,7 @@
 ### Attack the Vault
 
-**[Rapport (accueil)](Home)**
-[Code (dépôt)](https://github.com/Ibrahimamg/Embedded_Security_Project)
+**[Rapport](Home)**
+[Code](https://github.com/Ibrahimamg/Embedded_Security_Project)
 
 ---
 
