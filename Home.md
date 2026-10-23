@@ -54,13 +54,14 @@ La ChipWhisperer-Nano mesure la consommation de la puce. Comme elle est prévue 
 propre cible embarquée (un STM32F0), deux préparations sont nécessaires avant de la brancher sur une
 cible externe. Les cavaliers `measure` et `glitch` de cette cible embarquée ont d'abord été
 dessoudés, sinon leurs pastilles ajoutent du bruit sur la mesure. Le STM32F0 a ensuite été flashé
-avec le firmware `gpio-tristate` fourni, qui force ses GPIO en haute impédance pour qu'ils ne pilotent
+avec le firmware [`gpio-tristate`](https://github.com/Ibrahimamg/Embedded_Security_Project/blob/main/firmware/gpio-tristate.c) fourni, qui force ses GPIO en haute impédance pour qu'ils ne pilotent
 pas la cible externe pendant les échanges. Ces deux étapes suivent la documentation ChipWhisperer
 pour le travail sur cible externe.
 
-Le chemin d'alimentation conditionne la mesure : le 5V de la Nano (VREF, pin 8) alimente l'AVCC de
-l'ATmega, et la VCC de l'ATmega (pin 7) est relue à travers un **shunt** vers l'entrée MEASURE de la
-Nano. La chute de tension aux bornes de ce shunt est l'image du courant consommé par la puce, c'est
+Le chemin d'alimentation conditionne la mesure : le rail 5V est alimenté par le 5V de la carte
+Arduino, l'AVCC de l'ATmega et la VREF de la Nano (pin 8) sont reliées à ce même rail (la VREF sert de
+référence de tension, pas de source), et la VCC de l'ATmega (pin 7) est relue à travers un **shunt**
+vers l'entrée MEASURE de la Nano (FIG 1). La chute de tension aux bornes de ce shunt est l'image du courant consommé par la puce, c'est
 ce que l'attaque observe. Une ligne de reset (Nano nRST, pin 5, vers le RESET de l'Arduino) permet
 à l'outil de redémarrer la cible.
 
@@ -113,15 +114,15 @@ répondent que `Welcome to the vault. This is not the main entrance.`, ce n'est 
 Un analyseur logique a ensuite été placé sur toutes les pins de l'Arduino et sniffé pendant la
 frappe. Deux constats :
 
-- La pin D13 passe à 1 exactement quand un mot de passe est vérifié. C'est le trigger.
+- La pin D13 passe à 1 exactement quand un mot de passe est vérifié. C'est le trigger (FIG 3).
 - Les pins D10 / D11 portent une seconde liaison série cachée (un port SoftwareSerial). En la
-  décodant, on retrouve la vraie boucle `Enter password:` / `>> ACCESS DENIED` en texte clair.
+  décodant, on retrouve la vraie boucle `Enter password:` / `>> ACCESS DENIED` en texte clair (FIG 2).
 
 Trouver le débit de cette liaison cachée était un petit puzzle en soi. L'UART n'a pas d'horloge
 partagée : les deux côtés doivent juste s'accorder sur un débit, et un bit dure 1 / baud. À 115200 un
 bit fait environ 8,7 microsecondes ; à 9600 environ 104 microsecondes, soit douze fois plus long,
 donc faciles à distinguer. Sur l'analyseur logique, l'impulsion la plus courte (un bit) mesurait
-environ 104 microsecondes, ce qui pointe vers 9600 bauds. Régler le décodeur UART sur 9600 l'a
+environ 104 microsecondes, ce qui pointe vers 9600 bauds (FIG 2b). Régler le décodeur UART sur 9600 l'a
 confirmé : les octets sortent en ASCII lisible, alors qu'un mauvais débit donne du charabia. Un
 indice allait dans le même sens : un port SoftwareSerial sur Arduino tourne presque toujours à 9600,
 c'était donc le premier débit à essayer.
@@ -144,7 +145,7 @@ c'était donc le premier débit à essayer.
 
 *FIG 4. Arbre d'attaque : la SPA (attaque primaire) et le voltage glitch (secondaire) mènent au coffre ; l'analyse statique est de l'information gathering. Les contre-mesures sont annotées sur la branche qu'elles bloquent.*
 
-L'arbre est organisé en quatre zones : Attacker, Identification, Exploitation et Goals.
+L'arbre est organisé en quatre zones : Attacker, Identification, Exploitation et Goals (FIG 4).
 
 La branche primaire est l'attaque SPA : câbler le trigger, capturer des traces de consommation en
 envoyant des essais, exploiter la comparaison non constante en temps, et récupérer le mot de passe
@@ -184,7 +185,7 @@ obtient l'image.
 
 ## 7. Évaluation de sévérité (CVSS v4)
 
-Les vulnérabilités ont été évaluées avec le calculateur officiel FIRST CVSS v4.
+Les vulnérabilités ont été évaluées avec le [calculateur officiel FIRST CVSS v4](https://www.first.org/cvss/calculator/4.0).
 
 **V1, SPA / canal auxiliaire temporel. Score de base : 5,1 (Medium).**
 Le score se situe dans la bande Medium. La principale raison pour laquelle il n'est pas plus élevé
@@ -192,7 +193,7 @@ est que l'attaque exige un accès physique à l'appareil et un montage de mesure
 consommation et un trigger câblé), donc elle ne passe pas à l'échelle sur de nombreuses cibles. Une
 fois ce montage en place, l'attaque est fiable. L'impact vient de la divulgation complète du mot de
 passe, soit un impact de confidentialité élevé sur le système vulnérable.
-Vecteur : `CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N`
+Vecteur : [`CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N`](https://www.first.org/cvss/calculator/4.0#CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N)
 
 **V2, injection de faute sur la décision. Score de base estimé : 5,3 (Medium) (vecteur analysé au
 niveau conception, non caractérisé sur le banc).**
@@ -200,7 +201,7 @@ Cela exige aussi un accès physique plus du matériel de glitch, et une recherch
 trouver un glitch qui fonctionne, donc la complexité et les exigences de l'attaque sont plus
 élevées. Un contournement réussi défait complètement le contrôle d'accès, et un glitch mal réglé peut
 faire planter l'appareil.
-Vecteur estimé : `CVSS:4.0/AV:P/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:L/SC:N/SI:N/SA:N`
+Vecteur estimé : [`CVSS:4.0/AV:P/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:L/SC:N/SI:N/SA:N`](https://www.first.org/cvss/calculator/4.0#CVSS:4.0/AV:P/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:L/SC:N/SI:N/SA:N)
 
 **V3, secret en clair dans un firmware lisible.**
 Ce chemin est conditionné par l'accès physique pour lire la flash, il se place donc dans une bande
@@ -213,7 +214,7 @@ mise à jour, ce qui élèverait le vecteur d'attaque.
 
 Chaque essai de mot de passe déclenche une comparaison qui s'arrête au premier caractère faux. Un
 caractère correct fait faire à la boucle une itération de plus, ce qui ajoute une petite bouffée
-d'activité, légèrement plus tardive, dans la trace de consommation. En testant chaque caractère
+d'activité, légèrement plus tardive, dans la trace de consommation (FIG 5, FIG 6). En testant chaque caractère
 imprimable (ASCII 33 à 126) à chaque position et en gardant celui qui ajoute cette itération
 supplémentaire, le mot de passe est reconstruit caractère par caractère. Chaque essai envoyé est
 simplement la partie déjà trouvée (le préfixe) suivie du caractère testé, sans complétion à 8
@@ -231,7 +232,7 @@ jusqu'à la position visée et à faire apparaître la fuite.
 Une première observation au niveau protocole confirme la dépendance temporelle, et explique pourquoi
 l'analyse de consommation est nécessaire. À l'analyseur logique, le trigger D13 reste haut environ
 19 ms pour un mot de passe faux (le coffre répond vite `ACCESS DENIED`) contre environ 181 ms pour le
-bon (`ACCESS GRANTED`), soit à peu près dix fois plus longtemps. Un faux de 8 caractères donne la même
+bon (`ACCESS GRANTED`), soit à peu près dix fois plus longtemps (FIG 6b). Un faux de 8 caractères donne la même
 largeur (~19 ms) qu'un faux plus court : la différence n'est donc pas un artefact du contrôle de
 longueur, mais bien celle du chemin « accordé », qui calcule le hash SHA3 et renvoie une réponse bien
 plus longue. Elle distingue donc « entièrement correct » de « faux », de façon binaire, sans dire quels
@@ -251,14 +252,14 @@ la consommation.
 L'idée est que la moyenne des 94 traces est dominée par les 93 mauvais : elle représente donc à
 elle seule le comportement « faux », sans référence choisie à la main. Chaque candidat est ensuite
 comparé à cette moyenne dans la fenêtre de fuite : les 93 mauvais restent proches de la moyenne, et
-le bon caractère est l'intrus qui s'en écarte le plus.
+le bon caractère est l'intrus qui s'en écarte le plus (FIG 7, FIG 8).
 
 Concrètement, pour chaque position (avec la partie du mot de passe déjà trouvée comme préfixe) :
 
 1. Capturer une trace moyennée pour chacun des 94 candidats.
 2. Construire la référence comme la moyenne des 94 traces.
-3. Scorer chaque candidat par `somme( |trace - moyenne| )` sur la fenêtre de fuite.
-4. Le gagnant est le score le plus élevé. On calcule aussi une marge de confiance, le rapport du
+3. Scorer chaque candidat par `somme( |trace - moyenne| )` sur la fenêtre de fuite (FIG 9b).
+4. Le gagnant est le score le plus élevé (FIG 9). On calcule aussi une marge de confiance, le rapport du
    meilleur score sur le deuxième ; une marge sous environ 1,3 signifie que le résultat est douteux
    (fenêtre à recaler, ou plus de moyennage).
 
@@ -292,9 +293,9 @@ plus propre, puisque la référence sort des données.
 Pour la position suivante, on utilise le mot de passe trouvé jusque-là comme préfixe : il y a donc un
 caractère correct de plus avant que la comparaison diverge. L'itération supplémentaire, et donc la
 fuite, apparaît un peu plus tard dans la trace, la fenêtre doit donc se décaler vers la droite à
-chaque position. Cela a été mesuré, pas deviné : le centre de la divergence avance linéairement avec
-la position, avec une pente d'environ 6 échantillons par caractère (ajustement sur les positions 0 à
-4). L'attaque utilise un début de fenêtre `120 + 7 * position` avec une largeur de 12 échantillons,
+chaque position (FIG 10). Cela a été mesuré, pas deviné : le centre de la divergence avance
+linéairement avec la position, avec une pente d'environ 6 échantillons par caractère (ajustement sur
+les positions 0 à 4, FIG 11). L'attaque utilise un début de fenêtre `120 + 7 * position` avec une largeur de 12 échantillons,
 légèrement au-dessus du pas mesuré, de sorte que la fenêtre de 12 points absorbe quand même la dérive
 accumulée sur les 8 positions.
 
@@ -314,7 +315,7 @@ retrouvent au coude à coude. Le nombre de moyennes est donc le paramètre déci
 caractérisé expérimentalement. En le balayant, on voit la marge de confiance croître avec le
 moyennage puis plafonner : en dessous d'environ 12 moyennes, la marge est à la limite du bruit
 (autour de 1,0, non fiable), et à partir d'environ 20 à 25, la fuite ressort franchement (marge
-autour de 3 à 4). L'attaque utilise 25 moyennes par caractère : assez pour être fiable, sans être
+autour de 3 à 4, FIG 12). L'attaque utilise 25 moyennes par caractère : assez pour être fiable, sans être
 inutilement lente. C'est le compromis entre temps d'attaque et taux de réussite qu'une vraie
 évaluation doit faire.
 
@@ -327,7 +328,7 @@ inutilement lente. C'est le compromis entre temps d'attaque et taux de réussite
 La méthode récupère les 8 caractères de bout en bout, donnant `f7-@Jp0w`, la même valeur confirmée
 plus tard par l'analyse statique. Les marges sont saines à chaque position (première position autour
 de 3,3, dernière autour de 16 ; la marge grimpe vers la fin car plus de caractères connus isolent
-mieux la fuite finale). Envoyer le mot de passe récupéré renvoie la preuve :
+mieux la fuite finale, FIG 13). Envoyer le mot de passe récupéré renvoie la preuve (FIG 12b) :
 
 ```
 >> ACCESS GRANTED: running protected section
@@ -410,7 +411,7 @@ autour de l'appel, et le mot de passe est une constante en clair.
 
 L'attaque SPA reposait sur une seule faiblesse : la comparaison sortait au premier caractère faux, le
 nombre d'itérations de la boucle dépendait donc du mot de passe. Cette sortie anticipée a été
-supprimée. La comparaison durcie parcourt toujours les 8 caractères, compte ceux qui sont corrects,
+supprimée. La comparaison durcie ([`secure_sketch_hardened.ino`](https://github.com/Ibrahimamg/Embedded_Security_Project/blob/main/firmware/secure_sketch_hardened.ino)) parcourt toujours les 8 caractères, compte ceux qui sont corrects,
 et n'accepte que si les 8 le sont :
 
 ```c
@@ -442,13 +443,13 @@ firmware de la cible. Cela garde la comparaison honnête : tout ce qui change es
 contre-mesure, pas à un outil différent.
 
 - Overlay bon / faux (`f` contre `a`) : les deux traces restent superposées, sans divergence vers
-  l'échantillon 128.
+  l'échantillon 128 (FIG 14).
 - `f` contre plusieurs mauvais caractères (`a`, `4`, `z`, `Q`) : toutes les courbes se confondent,
-  rien ne se détache.
+  rien ne se détache (FIG 15).
 - Score des 94 candidats : la marge de confiance tombe à environ 1,06, contre 3,3 sur le firmware
-  vulnérable. Le « gagnant » n'est que du bruit, et il change d'une exécution à l'autre.
+  vulnérable (FIG 16). Le « gagnant » n'est que du bruit, et il change d'une exécution à l'autre.
 - Attaque complète sur les 8 positions : les marges restent autour de 1,0 et le mot de passe
-  reconstruit est faux.
+  reconstruit est faux (FIG 17).
 - Fonctionnalité préservée : le bon mot de passe `f7-@Jp0w` ouvre toujours le coffre et renvoie la
   preuve.
 
@@ -534,15 +535,15 @@ surveillance d'alimentation ferment les trois familles d'attaque ensemble.
 
 ## 14. Reproductibilité
 
-Le dépôt du projet contient deux notebooks. Le notebook d'attaque SPA récupère le mot de passe
-complet à l'aveugle (`f7-@Jp0w`) et montre la preuve. Le notebook de contre-mesure relance les mêmes
+Le dépôt du projet contient deux notebooks. Le [notebook d'attaque SPA](https://github.com/Ibrahimamg/Embedded_Security_Project/blob/main/notebooks/attaque_spa.ipynb) récupère le mot de passe
+complet à l'aveugle (`f7-@Jp0w`) et montre la preuve. Le [notebook de contre-mesure](https://github.com/Ibrahimamg/Embedded_Security_Project/blob/main/notebooks/contre_mesure.ipynb) relance les mêmes
 captures sur le firmware durci et montre la fuite disparue (marge d'environ 1,06) avec le coffre
 toujours fonctionnel.
 
 Mise en place : préparer la Nano pour une cible externe (dessouder les cavaliers `measure` et
-`glitch`, flasher `gpio-tristate` pour mettre les GPIO du STM32F0 en haute impédance), se connecter à
-9600 bauds, régler `scope.adc.samples = 3000`. L'attaque SPA utilise le firmware original et la démo de contre-mesure
-utilise le firmware durci, la cible est donc reflashée entre les deux. Flasher le `.ino` est le plus
+`glitch`, flasher [`gpio-tristate`](https://github.com/Ibrahimamg/Embedded_Security_Project/blob/main/firmware/gpio-tristate.c) pour mettre les GPIO du STM32F0 en haute impédance), se connecter à
+9600 bauds, régler `scope.adc.samples = 3000`. L'attaque SPA utilise le [firmware original](https://github.com/Ibrahimamg/Embedded_Security_Project/blob/main/firmware/secure_sketch.ino) et la démo de contre-mesure
+utilise le [firmware durci](https://github.com/Ibrahimamg/Embedded_Security_Project/blob/main/firmware/secure_sketch_hardened.ino), la cible est donc reflashée entre les deux. Flasher le `.ino` est le plus
 simple depuis l'IDE Arduino, qui a besoin de la bibliothèque Crypto de Rhys Weatherley pour le hash.
 Si des erreurs USB apparaissent, brancher la Nano directement sur un port du PC plutôt que par un
 hub ; un power-cycle complet plus un redémarrage du kernel est le reset fiable si ça persiste.
