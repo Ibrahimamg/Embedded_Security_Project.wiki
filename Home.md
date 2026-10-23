@@ -188,7 +188,7 @@ obtient l'image.
 Les vulnérabilités ont été évaluées avec le [calculateur officiel FIRST CVSS v4](https://www.first.org/cvss/calculator/4.0).
 
 **V1, SPA / canal auxiliaire temporel. Score de base : 5,1 (Medium).**
-Le score se situe dans la bande Medium. La principale raison pour laquelle il n'est pas plus élevé
+La principale raison pour laquelle il n'est pas plus élevé
 est que l'attaque exige un accès physique à l'appareil et un montage de mesure dédié (une sonde de
 consommation et un trigger câblé), donc elle ne passe pas à l'échelle sur de nombreuses cibles. Une
 fois ce montage en place, l'attaque est fiable. L'impact vient de la divulgation complète du mot de
@@ -321,7 +321,7 @@ inutilement lente. C'est le compromis entre temps d'attaque et taux de réussite
 
 ![FIG 12. Combien de traces pour être fiable](images/fig12_marge_vs_nb.png)
 
-*FIG 12 (figure clé). Marge de confiance en fonction du nombre de moyennes `nb`, avec la ligne de seuil de fiabilité. La fuite est faible : en dessous de ~12 moyennes on est dans le bruit (marge ~1), à partir de ~20-25 elle ressort franchement. On retient 25 : le bon compromis fiabilité / durée.*
+*FIG 12. Marge de confiance en fonction du nombre de moyennes `nb`, avec la ligne de seuil de fiabilité. La fuite est faible : en dessous de ~12 moyennes on est dans le bruit (marge ~1), à partir de ~20-25 elle ressort franchement. On retient 25 : le bon compromis fiabilité / durée.*
 
 ### 8.5 Résultat et preuve
 
@@ -338,7 +338,7 @@ Here is your hash: 443FA3F251168F3E8CE4B3B651C82224803D21C2187547CD22C317D0962D6
 
 ![FIG 12b. Entrée réussie décodée en direct](images/fig_access_granted.png)
 
-*FIG 12b (bonus). Avec le bon mot de passe, l'interface cachée renvoie « ACCESS GRANTED » puis le salt et le hash : l'entrée réussie capturée en direct à l'analyseur logique, indépendamment du notebook.*
+*FIG 12b. Avec le bon mot de passe, l'interface cachée renvoie « ACCESS GRANTED » puis le salt et le hash : l'entrée réussie capturée en direct à l'analyseur logique, indépendamment du notebook.*
 
 Le coffre ne renvoie que le salt et le hash, jamais la keyphrase en clair. Cette keyphrase
 (`Je suis une petite tortue`) est récupérée par analyse statique en section 9, où l'on vérifie
@@ -348,8 +348,8 @@ qu'elle reproduit exactement le hash ci-dessus via `SHA3-256(salt ‖ keyphrase)
 
 *FIG 13. Marge de confiance pour les 8 positions, toutes au-dessus du seuil. Les 8 caractères sortent avec des marges confortables ; l'attaque devient même plus nette vers la fin, car un préfixe plus long isole mieux la fuite.*
 
-**Longueur du mot de passe.** Le notebook fixe 8 caractères à l'avance (énoncé, confirmé par
-l'analyse statique), mais l'attaque n'en dépend pas vraiment. Le critère d'arrêt naturel est
+**Longueur du mot de passe.** Le notebook fixe 8 caractères à l'avance (confirmé par l'analyse
+statique), mais l'attaque n'en dépend pas vraiment. Le critère d'arrêt naturel est
 l'effondrement des marges : tant qu'il reste un caractère à trouver, une position sort nettement
 au-dessus du seuil ; une fois le mot de passe complet, plus aucun candidat ne se détache et
 `ACCESS GRANTED` confirme la bonne longueur. Le 8 codé en dur n'est qu'un raccourci.
@@ -453,9 +453,6 @@ contre-mesure, pas à un outil différent.
 - Fonctionnalité préservée : le bon mot de passe `f7-@Jp0w` ouvre toujours le coffre et renvoie la
   preuve.
 
-Cela remplit le périmètre attendu : une contre-mesure implémentée, et son efficacité démontrée avec
-le même outillage que celui qui a cassé l'original.
-
 ![FIG 14. La fuite a disparu](images/fig14_overlay_durci.png)
 
 *FIG 14. Même overlay que FIG 6, mais sur le firmware durci : les deux traces restent superposées, la divergence vers l'échantillon 128 a disparu.*
@@ -464,9 +461,10 @@ le même outillage que celui qui a cassé l'original.
 
 *FIG 15. Firmware durci : `f` superposé à plusieurs faux, toutes les courbes se confondent. Le bon caractère ne se détache plus : il n'y a plus rien à exploiter.*
 
-![FIG 16. Vulnérable, position 0](images/fig9_barres_pos0.png) ![FIG 16. Durci, position 0](images/fig16_barres_durci.png)
+![FIG 16. Vulnérable, position 0](images/fig9_barres_pos0.png)
+![FIG 16. Durci, position 0](images/fig16_barres_durci.png)
 
-*FIG 16. Avant/après, mêmes axes : à gauche le firmware vulnérable (gagnant détaché en rouge, marge x3.3), à droite le firmware durci (aucune barre ne domine, marge x1.06). La comparaison avant/après la plus parlante pour la contre-mesure.*
+*FIG 16. Avant/après, mêmes axes : en haut le firmware vulnérable (gagnant détaché en rouge, marge x3.3), en bas le firmware durci (aucune barre ne domine, marge x1.06). La comparaison avant/après la plus parlante pour la contre-mesure.*
 
 ![FIG 17. L'attaque complète échoue](images/fig17_attaque_echoue.png)
 
@@ -474,7 +472,7 @@ le même outillage que celui qui a cassé l'original.
 
 ## 11. Attaque primaire mise à jour : CPA contre la contre-mesure
 
-> Vecteur analysé au niveau conception, non réalisé sur le banc : mécanisme et faisabilité.
+> Vecteur analysé au niveau conception, non réalisé sur le banc.
 
 La comparaison à temps constant supprime la fuite temporelle, mais pas la fuite d'amplitude
 dépendante de la donnée. La consommation d'une comparaison d'octet dépend du poids de Hamming de
@@ -492,7 +490,7 @@ rapport signal/bruit, donc par le nombre de traces, pas par la méthode.
 
 ## 12. Attaque secondaire : injection de faute (voltage glitch)
 
-> Vecteur analysé au niveau conception, non réalisé sur le banc : mécanisme et faisabilité.
+> Vecteur analysé au niveau conception, non réalisé sur le banc.
 
 Là où la SPA observe l'appareil, l'injection de faute le perturbe. L'idée est de glitcher la cible
 exactement au moment où elle décide entre `ACCESS GRANTED` et `ACCESS DENIED`, de sorte qu'un mauvais
@@ -501,8 +499,8 @@ original.
 
 La ChipWhisperer-Nano ne fait que du voltage glitching (pas de clock glitch), en utilisant son
 crowbar pour court-circuiter brièvement le rail d'alimentation. Les deux paramètres sont la largeur
-du glitch (`scope.glitch.repeat`) et le décalage après le trigger (`scope.glitch.ext_offset`), tous
-deux par pas d'environ 8,3 nanosecondes. Méthode prévue :
+du glitch (`scope.glitch.repeat`) et le décalage après le trigger (`scope.glitch.ext_offset`).
+Méthode prévue :
 
 1. Envoyer un mot de passe délibérément faux et utiliser le trigger (pin 19) comme référence
    temporelle.
@@ -517,8 +515,7 @@ décision n'a aucune protection anti-faute.
 
 ## 13. Synthèse des contre-mesures
 
-- Contre V1 (timing / SPA) : comparaison à temps constant, implémentée et démontrée en section 10. La
-  forme plus stricte sans branchement ferme aussi le branchement par caractère.
+- Contre V1 (timing / SPA) : comparaison à temps constant, implémentée et démontrée en section 10.
 - Contre la fuite d'amplitude résiduelle (CPA) : masquer la comparaison, de sorte que la consommation
   ne corrèle plus avec le poids de Hamming de la donnée.
 - Contre V2 (injection de faute) : protection anti-faute sur la décision. Options : vérifier le
@@ -550,34 +547,25 @@ hub ; un power-cycle complet plus un redémarrage du kernel est le reset fiable 
 
 ## 15. Auto-évaluation
 
-Le projet mène une attaque par canal auxiliaire de bout en bout : instrumenter la ChipWhisperer-Nano,
-trouver l'interface cachée en boîte noire (analyseur logique, décodage UART, détection du débit via
-la largeur d'un bit), et récupérer le mot de passe caractère par caractère par SPA. Il couvre aussi
-l'analyse statique de firmware comme reconnaissance, une contre-mesure écrite en C et démontrée
-efficace, et l'analyse de deux autres vecteurs (injection de faute et CPA).
+Point fort : l'attaque SPA tient de bout en bout, et la contre-mesure est démontrée sur le même banc
+que celui qui a cassé l'original. La partie la plus formatrice a été le debug. Comprendre que la fuite
+est temporelle et non d'amplitude, que la fenêtre glisse avec la position, et que le moyennage fait
+tout, a demandé plus d'efforts que l'écriture du code. Le problème le plus coriace n'était d'ailleurs
+pas logiciel : les crashs USB venaient d'un hub.
 
-Ce qui a bien marché : l'attaque SPA est reproductible avec des marges nettes, et la démarche de
-debug a autant appris que le résultat. Comprendre que la fuite est temporelle et non d'amplitude,
-que la fenêtre doit glisser avec la position, et que le moyennage est le facteur critique (une marge
-limite autour de 1,0 devient un 3 à 4 franc) ont été les tournants. Le diagnostic le plus difficile
-n'était pas dans le code : les crashs USB venaient d'un hub.
+Limites assumées : l'analyse statique est de la reconnaissance, pas une attaque. La contre-mesure
+ferme la fuite SPA mais pas la fuite d'amplitude, donc la CPA reste ouverte et demanderait du
+masquage. Le glitch et la CPA sont analysés, pas menés jusqu'au bout, et la Nano, limitée au voltage
+glitching, écarte d'emblée certaines attaques par faute.
 
-Limites et honnêteté : l'analyse statique est de la reconnaissance, pas une attaque. La comparaison à
-temps constant supprime la fuite SPA mais pas la fuite d'amplitude, donc la CPA reste possible et il
-faudrait du masquage en plus. Le glitch et la CPA sont analysés comme vecteurs, pas implémentés en
-entier. La Nano ne fait pas de clock glitching, ce qui borne d'emblée certaines attaques par faute.
-
-Ce qui pourrait être amélioré, et pistes : empiler les défenses (temps constant + masquage + décision
-redondante + surveillance d'alimentation), et au niveau système chiffrer la liaison série, signer le
-firmware, et protéger le binaire pour fermer le chemin de reconnaissance statique.
+Pistes : empiler les défenses (temps constant + masquage + décision redondante + surveillance
+d'alimentation), et au niveau système chiffrer la liaison, signer le firmware et protéger le binaire.
 
 ## 16. Conclusion
 
-L'attaque primaire, Simple Power Analysis sur une comparaison de mot de passe non constante en temps,
-a récupéré le mot de passe complet `f7-@Jp0w` et a livré la preuve d'entrée. Une comparaison à temps
-constant ferme cette fuite ; elle a été implémentée et démontrée ici avec le même outillage. Le
-branchement de décision sans protection anti-faute est la cible de l'attaque secondaire, un voltage
-glitch, et la fuite d'amplitude qui survit au temps constant est la cible d'une attaque primaire mise
-à jour (CPA). Les trois causes racines (comparaison dépendante de la donnée, décision non protégée, secret en clair
-dans une image lisible) se corrigent par le temps constant, le masquage, la protection anti-faute sur
-la décision, et un stockage par hash salé avec durcissement du firmware.
+La Simple Power Analysis a récupéré le mot de passe complet `f7-@Jp0w` et la preuve d'entrée, en
+exploitant une comparaison qui sortait au premier caractère faux. Une comparaison à temps constant
+ferme cette fuite, ce qui a été démontré sur le même banc. Deux faiblesses restent ouvertes, analysées
+mais non menées jusqu'au bout : la décision d'accès, exposée à une injection de faute, et la fuite
+d'amplitude qui survit au temps constant (CPA). La leçon du coffre tient en une ligne : sa crypto est
+correcte, mais ses secrets sont en clair dans le firmware, et c'est ce qui le fait tomber.
